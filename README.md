@@ -36,7 +36,7 @@
 启动：
 
 ```bash
-cd /workspace/telegram-shell-bot
+cd /opt/telegram-shell-bot
 export TELEGRAM_BOT_TOKEN='123456:ABC...'
 export ALLOWED_USER_IDS='123456789'
 ./telegram-shell-bot
@@ -76,8 +76,8 @@ sudo bash install.sh
 
 脚本会先询问网络环境：
 
-- **国内环境（选 1）**：通过 `https://cdn.jsdelivr.net/gh/test/shell-bot@main` 逐文件拉取源码，绕过 GitHub 直连慢的问题。仓库坐标固定为 `test/shell-bot` 的 `main` 分支。
-- **国际环境（选 2）**：直接 `git clone https://github.com/test/shell-bot.git -b main` 拉取源码。
+- **国内环境（选 1）**：通过 `https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master` 逐文件拉取源码，绕过 GitHub 直连慢的问题。仓库坐标固定为 `comdotwww/telegram-shell-bot` 的 `master` 分支。
+- **国际环境（选 2）**：直接 `git clone https://github.com/comdotwww/telegram-shell-bot.git -b main` 拉取源码。
 
 随后脚本会提示输入 Bot Token 和允许的用户 ID，自动写入 `/opt/telegram-shell-bot/.env`（权限 600）。如果留空，服务不会启动，手动填好 `.env` 后执行 `systemctl start telegram-shell-bot` 即可。
 
@@ -88,7 +88,7 @@ sudo bash install.sh
 | 可执行文件 | `/opt/telegram-shell-bot/telegram-shell-bot` |
 | 配置文件 | `/opt/telegram-shell-bot/.env` |
 | systemd 单元 | `/etc/systemd/system/telegram-shell-bot.service` |
-| 运行用户 | `hell-bot`（脚本会自动创建） |
+| 运行用户 | `root` |
 
 前置条件：root 权限、Go 1.21+、curl；国际环境还需要 git。
 
@@ -101,7 +101,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=shellbot
+User=root
 WorkingDirectory=/opt/telegram-shell-bot
 EnvironmentFile=/opt/telegram-shell-bot/.env
 ExecStart=/opt/telegram-shell-bot/telegram-shell-bot
