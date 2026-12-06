@@ -111,13 +111,23 @@ binary_arch() {
 # 判断二进制是否真的能在此机器启动（避免动态链接缺库等）
 binary_runnable() {
   local f="$1"
-  [ -x "$f" ] || return 1
+  is_elf "$f" || return 1
+  # git clone 拉下来的二进制常无执行位，补全（幂等）
+  [ -x "$f" ] || chmod +x "$f" 2>/dev/null || return 1
   if command -v timeout >/dev/null 2>&1; then
     # 去掉凭据环境变量，避免程序真的连上 Telegram；正常会打印配置错误后退出
-    local out
-    out=$(env -u TELEGRAM_BOT_TOKEN -u ALLOWED_USER_IDS timeout 3 "$f" 2>&1 || true)
-    echo "$out" | grep -qE '配置错误|TELEGRAM_BOT_TOKEN|ALLOWED_USER_IDS' && return 0
-    return 1
+    local out rc
+    set +e
+    out=$(env -u TELEGRAM_BOT_TOKEN -u ALLOWED_USER_IDS timeout 3 "$f" 2>&1)
+    rc=$?
+    set -e
+    # 126/127 = 命令存在但无法执行（格式错误/缺解释器）；动态库缺失也会有明确报错
+    if [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ] \
+       || echo "$out" | grep -qiE 'cannot execute binary file|exec format error|error while loading shared libraries|version .* not found|required by'; then
+      return 1
+    fi
+    # 能打印配置错误或启动日志，都说明二进制已被成功加载，判定可运行
+    return 0
   fi
   return 0  # 没有 timeout 时跳过运行验证，仅凭架构判断
 }
@@ -162,6 +172,8 @@ elif [ "$ENV_CHOICE" = "2" ]; then
     "https://github.com/${REPO_USER}/${REPO_NAME}.git" "$SRC_DIR/repo" \
     || fail "git clone 失败，请检查网络与仓库地址"
   SRC_DIR="$SRC_DIR/repo"
+  # git clone 不保留可执行位，给仓库自带二进制补上
+  [ -f "$SRC_DIR/telegram-shell-bot" ] && chmod +x "$SRC_DIR/telegram-shell-bot" || true
   [ -f "$SRC_DIR/.env.example" ] || warn "仓库中未找到 .env.example，不影响安装"
 else
   fail "无效选择：$ENV_CHOICE（只能是 1 或 2）"
