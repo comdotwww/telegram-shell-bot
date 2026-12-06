@@ -7,16 +7,6 @@
 - 执行结果按字符数判断：短结果直接发文本；长结果渲染成深色终端风格的 PNG 图片发送（超长时自动分多张）。
 - 支持新建、列出、切换、删除会话；支持白名单鉴权与敏感环境变量过滤。
 
-# 一键安装脚本
-
-```bash
-# 国内环境（jsDelivr 加速）
-curl -fsSL https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master/install.sh -o install.sh && sudo bash install.sh
-
-# 国际环境（GitHub 源站）
-curl -fsSL https://raw.githubusercontent.com/comdotwww/telegram-shell-bot/master/install.sh -o install.sh && sudo bash install.sh
-```
-
 ## 1. 创建机器人并获取 ID
 
 1. 在 Telegram 里找 [@BotFather](https://t.me/BotFather)，发送 `/newbot`，按提示创建并保存 **Bot Token**。
@@ -27,21 +17,21 @@ curl -fsSL https://raw.githubusercontent.com/comdotwww/telegram-shell-bot/master
 
 复制 `.env.example` 并按实际情况修改，或直接 export：
 
-| 环境变量 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `TELEGRAM_BOT_TOKEN` | 是 | - | BotFather 给的 Token |
-| `ALLOWED_USER_IDS` | 是 | - | 允许使用的用户 ID，多个用英文逗号分隔，例如 `123456,789000` |
-| `WORKDIR` | 否 | `/` | Shell 会话的初始工作目录 |
-| `SHELL_PATH` | 否 | `/bin/bash` | 使用的 Shell 路径 |
-| `POLL_TIMEOUT` | 否 | `30` | getUpdates 长轮询超时（秒） |
-| `COMMAND_TIMEOUT` | 否 | `60` | 单条命令超时（秒），超时会终止对应会话 |
-| `MAX_TEXT_CHARS` | 否 | `3500` | 超过该字符数就改用图片返回（Telegram 文本上限 4096） |
-| `MAX_SESSIONS` | 否 | `8` | 每个用户最多同时存在的会话数 |
-| `MAX_LINES_PER_IMAGE` | 否 | `90` | 每张图片最多多少行，超出自动分页 |
-| `FONT_PATH` | 否 | 自动探测 | 自定义 TTF/TTC 字体路径 |
-| `TELEGRAM_API_BASE` | 否 | `https://api.telegram.org` | 用于自建 API 代理/测试 |
-| `AUDIT_LOG_PATH` | 否 | `logs/commands.log` | 用户命令审计日志路径；相对路径基于工作目录，不写入 journald |
-| `AUDIT_KEEP_DAYS` | 否 | `30` | 压缩归档保留天数，超期自动删除 |
+| 环境变量                  | 必填 | 默认值                        | 说明                                      |
+| --------------------- | -- | -------------------------- | --------------------------------------- |
+| `TELEGRAM_BOT_TOKEN`  | 是  | -                          | BotFather 给的 Token                      |
+| `ALLOWED_USER_IDS`    | 是  | -                          | 允许使用的用户 ID，多个用英文逗号分隔，例如 `123456,789000` |
+| `WORKDIR`             | 否  | `/`                        | Shell 会话的初始工作目录                         |
+| `SHELL_PATH`          | 否  | `/bin/bash`                | 使用的 Shell 路径                            |
+| `POLL_TIMEOUT`        | 否  | `30`                       | getUpdates 长轮询超时（秒）                     |
+| `COMMAND_TIMEOUT`     | 否  | `60`                       | 单条命令超时（秒），超时会终止对应会话                     |
+| `MAX_TEXT_CHARS`      | 否  | `3500`                     | 超过该字符数就改用图片返回（Telegram 文本上限 4096）       |
+| `MAX_SESSIONS`        | 否  | `8`                        | 每个用户最多同时存在的会话数                          |
+| `MAX_LINES_PER_IMAGE` | 否  | `90`                       | 每张图片最多多少行，超出自动分页                        |
+| `FONT_PATH`           | 否  | 自动探测                       | 自定义 TTF/TTC 字体路径                        |
+| `TELEGRAM_API_BASE`   | 否  | `https://api.telegram.org` | 用于自建 API 代理/测试                          |
+| `AUDIT_LOG_PATH`      | 否  | `logs/commands.log`        | 用户命令审计日志路径；相对路径基于工作目录，不写入 journald      |
+| `AUDIT_KEEP_DAYS`     | 否  | `30`                       | 压缩归档保留天数，超期自动删除                         |
 
 启动：
 
@@ -61,16 +51,16 @@ go test ./...
 
 ## 3. 对话里的命令
 
-| 命令 | 作用 |
-| --- | --- |
-| 任意文本 | 在当前会话执行命令，例如 `pwd`、`ls -la`、`cd /tmp && df -h` |
-| `/new [名称]` | 新建会话并自动切换过去 |
-| `/sessions` | 列出会话，`*` 表示当前会话 |
-| `/use <编号>` | 切换到指定会话 |
-| `/delete [编号\|all]` | 删除会话；不带参数删除当前会话 |
-| `/img <命令>` | 执行命令并强制用图片返回结果，不受文本长度阈值影响 |
-| `/id` | 查看自己的 Telegram ID |
-| `/help` | 查看帮助 |
+| 命令                  | 作用                                             |
+| ------------------- | ---------------------------------------------- |
+| 任意文本                | 在当前会话执行命令，例如 `pwd`、`ls -la`、`cd /tmp && df -h` |
+| `/new [名称]`         | 新建会话并自动切换过去                                    |
+| `/sessions`         | 列出会话，`*` 表示当前会话                                |
+| `/use <编号>`         | 切换到指定会话                                        |
+| `/delete [编号\|all]` | 删除会话；不带参数删除当前会话                                |
+| `/img <命令>`         | 执行命令并强制用图片返回结果，不受文本长度阈值影响                      |
+| `/id`               | 查看自己的 Telegram ID                              |
+| `/help`             | 查看帮助                                           |
 
 会话编号从 1 开始，编号在被删除后不会重新分配。某条命令超时后对应会话会被终止，需要 `/new` 重建。
 
@@ -78,7 +68,7 @@ go test ./...
 
 ## 4. 一键安装脚本
 
-项目根目录的 `install.sh` 可以完成源码拉取、编译、安装、创建运行用户、写入配置和 systemd 单元并启动服务：
+一行命令下载安装脚本并执行（按你的网络环境选择其一）：
 
 ```bash
 # 国内环境（jsDelivr 加速）
@@ -90,21 +80,22 @@ curl -fsSL https://raw.githubusercontent.com/comdotwww/telegram-shell-bot/master
 
 脚本会先询问网络环境：
 
-- **国内环境（选 1）**：通过 `https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master` 逐文件拉取源码，绕过 GitHub 直连慢的问题。仓库坐标固定为 `comdotwww/telegram-shell-bot` 的 `master` 分支。
-- **国际环境（选 2）**：直接 `git clone https://github.com/comdotwww/telegram-shell-bot.git -b main` 拉取源码。
+- **国内环境（选 1）**：源码走 `https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master`，Go 走国内镜像。
+- **国际环境（选 2）**：源码走 `git clone https://github.com/comdotwww/telegram-shell-bot.git -b master`，Go 走官方源。
 
-随后脚本会提示输入 Bot Token 和允许的用户 ID，自动写入 `/opt/telegram-shell-bot/.env`（权限 600）。如果留空，服务不会启动，手动填好 `.env` 后执行 `systemctl start telegram-shell-bot` 即可。
+脚本会优先检查仓库自带的二进制是否匹配当前架构：匹配且可运行则直接使用，否则现场编译；系统没有合适的 Go 时会自动下载对应架构的版本，无需预先安装。脚本还会下载一份等宽中文字体（Noto Sans Mono CJK SC，约 16MB）到 `/opt/telegram-shell-bot/fonts/` 并写入 `FONT_PATH`，因此即使服务器没有安装任何中文字体，长文本图片里的中文也能正常显示。随后提示输入 Bot Token 和允许的用户 ID，自动写入 `/opt/telegram-shell-bot/.env`（权限 600）。如果留空，服务不会启动，手动填好 `.env` 后执行 `systemctl start telegram-shell-bot` 即可。
 
 安装结果：
 
-| 项目 | 路径 |
-| --- | --- |
-| 可执行文件 | `/opt/telegram-shell-bot/telegram-shell-bot` |
-| 配置文件 | `/opt/telegram-shell-bot/.env` |
-| systemd 单元 | `/etc/systemd/system/telegram-shell-bot.service` |
-| 运行用户 | `root` |
+| 项目         | 路径                                                            |
+| ---------- | ------------------------------------------------------------- |
+| 可执行文件      | `/opt/telegram-shell-bot/telegram-shell-bot`                  |
+| 配置文件       | `/opt/telegram-shell-bot/.env`                                |
+| 中文字体       | `/opt/telegram-shell-bot/fonts/NotoSansMonoCJKsc-Regular.otf` |
+| systemd 单元 | `/etc/systemd/system/telegram-shell-bot.service`              |
+| 运行用户       | `root`                                                        |
 
-前置条件：root 权限、Go 1.21+、curl；国际环境还需要 git。
+前置条件：root 权限、curl；国际环境还需要 git。Go 非必需，脚本会在需要编译时自动下载。
 
 ## 5. systemd 后台运行示例
 
