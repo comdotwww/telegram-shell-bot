@@ -7,6 +7,16 @@
 - 执行结果按字符数判断：短结果直接发文本；长结果渲染成深色终端风格的 PNG 图片发送（超长时自动分多张）。
 - 支持新建、列出、切换、删除会话；支持白名单鉴权与敏感环境变量过滤。
 
+# 一键安装脚本
+
+```bash
+# 国内环境（jsDelivr 加速）
+curl -fsSL https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master/install.sh -o install.sh && sudo bash install.sh
+
+# 国际环境（GitHub 源站）
+curl -fsSL https://raw.githubusercontent.com/comdotwww/telegram-shell-bot/master/install.sh -o install.sh && sudo bash install.sh
+```
+
 ## 1. 创建机器人并获取 ID
 
 1. 在 Telegram 里找 [@BotFather](https://t.me/BotFather)，发送 `/newbot`，按提示创建并保存 **Bot Token**。
@@ -71,7 +81,11 @@ go test ./...
 项目根目录的 `install.sh` 可以完成源码拉取、编译、安装、创建运行用户、写入配置和 systemd 单元并启动服务：
 
 ```bash
-sudo bash install.sh
+# 国内环境（jsDelivr 加速）
+curl -fsSL https://cdn.jsdelivr.net/gh/comdotwww/telegram-shell-bot@master/install.sh -o install.sh && sudo bash install.sh
+
+# 国际环境（GitHub 源站）
+curl -fsSL https://raw.githubusercontent.com/comdotwww/telegram-shell-bot/master/install.sh -o install.sh && sudo bash install.sh
 ```
 
 脚本会先询问网络环境：
