@@ -272,6 +272,13 @@ else
   if [ "$ENV_CHOICE" = "1" ] && [ -z "${GOPROXY:-}" ]; then
     export GOPROXY="https://goproxy.cn,direct"
   fi
+  # 将本次编译的模块缓存、编译缓存、Go 配置全部隔离到临时目录，
+  # 退出时由 trap cleanup 随 TMP_ROOT 一并删除，不在 $HOME 留下任何残留。
+  export GOPATH="$TMP_ROOT/gopath"
+  export GOMODCACHE="$TMP_ROOT/gopath/pkg/mod"
+  export GOCACHE="$TMP_ROOT/gocache"
+  export GOENV=off
+  mkdir -p "$GOMODCACHE" "$GOCACHE"
   ( cd "$SRC_DIR" && GOTOOLCHAIN=local "$GO_CMD" build -mod=mod -o telegram-shell-bot . ) \
     || fail "编译失败，请检查源码完整性与 Go 版本"
   [ -s "$SRC_DIR/telegram-shell-bot" ] || fail "编译产物缺失"
