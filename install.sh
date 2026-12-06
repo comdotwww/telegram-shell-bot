@@ -3,12 +3,12 @@
 # 用法：sudo bash install.sh
 set -euo pipefail
 
-REPO_USER="test"
-REPO_NAME="shell-bot"
-BRANCH="main"
+REPO_USER="comdotwww"
+REPO_NAME="telegram-shell-bot"
+BRANCH="master"
 INSTALL_DIR="/opt/telegram-shell-bot"
 SERVICE_NAME="telegram-shell-bot"
-SERVICE_USER="hell-bot"
+SERVICE_USER="root"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
