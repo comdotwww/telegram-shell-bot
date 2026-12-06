@@ -180,6 +180,51 @@ else
 fi
 
 # ================================================================
+# 中文字体：确保无系统字体的机器上也能正确渲染中文
+# ================================================================
+CJK_FONT_NAME="NotoSansMonoCJKsc-Regular.otf"
+CJK_FONT_PATH="$SRC_DIR/fonts/$CJK_FONT_NAME"
+mkdir -p "$SRC_DIR/fonts"
+
+# 若仓库自带则直接用；否则按环境从 CDN 下载（约 16MB，含全部中文与等宽字面）
+if [ -s "$CJK_FONT_PATH" ]; then
+  log "仓库自带中文字体，跳过下载"
+else
+  if [ "$ENV_CHOICE" = "1" ]; then
+    CJK_FONT_URLS=(
+      "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/Mono/${CJK_FONT_NAME}"
+      "https://fastly.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/Mono/${CJK_FONT_NAME}"
+    )
+  else
+    CJK_FONT_URLS=(
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/Mono/${CJK_FONT_NAME}"
+      "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/Mono/${CJK_FONT_NAME}"
+    )
+  fi
+  cjk_ok=0
+  for url in "${CJK_FONT_URLS[@]}"; do
+    log "下载中文字体：$url"
+    if curl -fsSL --retry 2 --max-time 240 "$url" -o "$CJK_FONT_PATH"; then
+      # 校验：OTF 文件应 > 8MB 且能被识别为 OpenType
+      size=$(stat -c %s "$CJK_FONT_PATH" 2>/dev/null || echo 0)
+      magic=$(od -An -tx1 -N4 "$CJK_FONT_PATH" 2>/dev/null | tr -d ' \n')
+      # OTF(CFF) 文件头为 "OTTO"(4f54544f)，TTF 为 00010000
+      if [ "$size" -gt 8000000 ] && { [ "$magic" = "4f54544f" ] || [ "$magic" = "00010000" ]; }; then
+        cjk_ok=1
+        break
+      fi
+      warn "字体文件异常，尝试下一个源"
+    fi
+  done
+  if [ "$cjk_ok" -eq 1 ]; then
+    log "中文字体下载完成（$((size / 1048576)) MB）"
+  else
+    warn "中文字体下载失败；若系统未安装中文字体，长文本图片里的中文可能显示为方框"
+    rm -f "$CJK_FONT_PATH"
+  fi
+fi
+
+# ================================================================
 # 策略：二进制优先，否则编译
 # ================================================================
 HOST_ARCH=$(host_arch)
@@ -296,6 +341,16 @@ install -m 755 "$TMP_ROOT/telegram-shell-bot.final" "$INSTALL_DIR/telegram-shell
 if [ -f "$SRC_DIR/fonts/DejaVuSansMono.ttf" ]; then
   install -m 644 "$SRC_DIR/fonts/DejaVuSansMono.ttf" "$INSTALL_DIR/fonts/DejaVuSansMono.ttf"
 fi
+# 中文字体：优先安装，路径写入 .env 的 FONT_PATH
+FONT_PATH_VALUE=""
+if [ -s "$CJK_FONT_PATH" ]; then
+  install -m 644 "$CJK_FONT_PATH" "$INSTALL_DIR/fonts/$CJK_FONT_NAME"
+  FONT_PATH_VALUE="$INSTALL_DIR/fonts/$CJK_FONT_NAME"
+  log "已安装中文字体：$FONT_PATH_VALUE"
+elif [ -f "$INSTALL_DIR/fonts/DejaVuSansMono.ttf" ]; then
+  FONT_PATH_VALUE="$INSTALL_DIR/fonts/DejaVuSansMono.ttf"
+  warn "未找到中文字体，将使用 DejaVuSansMono（不含中文，图片中的中文可能显示为方框）"
+fi
 if [ -f "$SRC_DIR/.env.example" ]; then
   install -m 644 "$SRC_DIR/.env.example" "$INSTALL_DIR/.env.example"
 fi
@@ -327,6 +382,7 @@ COMMAND_TIMEOUT=60
 MAX_TEXT_CHARS=3500
 MAX_SESSIONS=8
 MAX_LINES_PER_IMAGE=90
+FONT_PATH=${FONT_PATH_VALUE}
 AUDIT_LOG_PATH=logs/commands.log
 AUDIT_KEEP_DAYS=30
 EOF
